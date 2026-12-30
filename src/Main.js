@@ -276,6 +276,7 @@ function boot() {
       if (window.__GAME_DEBUG__) {
         window.__GAME_DEBUG__.resetSave();
       }
+      resetBtn.blur();
     });
   }
 
