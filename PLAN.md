@@ -4,24 +4,24 @@
 - [x] Survey `_source/` (all gameplay `.as` files, PNGs, MP3s, OTF font)
 - [x] Copy original assets into `img/`, `snd/`, `fonts/`
 - [x] Write `AGENTS.md`, `PLAN.md`, `run.sh`
-- [ ] Create `index.html`, `src/flixel/*` compatibility runtime, `src/Resource.js`, `src/SaveManager.js`, `src/Util.js`, `src/GameStats.js`, `src/Main.js`
+- [x] Create `index.html`, `src/flixel/*` compatibility runtime, `src/Resource.js`, `src/SaveManager.js`, `src/Util.js`, `src/GameStats.js`, `src/Main.js`
 
 ## Phase 2: Playable Vertical Slice (TopState -> ShopState -> BottomGame + Combat)
-- [ ] `src/ScrollText.js`, `src/ChatManager.js`, `src/TopState.js`
-- [ ] `src/ShopButton.js`, `src/ShopState.js`
-- [ ] `src/Player.js`, `src/player_projectiles/*` (`Base`, `Sword`, `CrossBow`, `Arrow`)
-- [ ] `src/particles/*` (`Base`, `ArrowReticuleUI`, `RotateFade`, `Sweat`)
-- [ ] `src/pickups/*` (`Base`, `SmallFollowPickup`)
-- [ ] `src/enemy/BaseEnemy.js`, `TinySpiderEnemy.js`, `BigSpiderEnemy.js`, `BulletEnemy.js`
-- [ ] `src/BottomGameUI.js`, `src/BottomGame.js`, `src/GameWaves.js`
+- [x] `src/ScrollText.js`, `src/ChatManager.js`, `src/TopState.js`
+- [x] `src/ShopButton.js`, `src/ShopState.js`
+- [x] `src/Player.js`, `src/player_projectiles/*` (`Base`, `Sword`, `CrossBow`, `Arrow`)
+- [x] `src/particles/*` (`Base`, `ArrowReticuleUI`, `RotateFade`, `Sweat`)
+- [x] `src/pickups/*` (`Base`, `SmallFollowPickup`)
+- [x] `src/enemy/BaseEnemy.js`, `TinySpiderEnemy.js`, `BigSpiderEnemy.js`, `BulletEnemy.js`
+- [x] `src/BottomGameUI.js`, `src/BottomGame.js`, `src/GameWaves.js`
 - [ ] Verify vertical slice in headless Chromium (boot, TopState, ShopState, BottomGame combat)
 
 ## Phase 3: Full Content (All Enemies, All 3 Bosses, All 3 Worlds, Ending, Save)
-- [ ] `src/enemy/JellyEnemy.js`, `BoarEnemy.js`
-- [ ] `src/enemy/SnakeBossEnemy.js` (World 0 boss)
-- [ ] `src/enemy/SpiderBossEnemy.js` (World 1 boss)
-- [ ] `src/enemy/FireBossEnemy.js`, `FireBossFistEnemy.js` (World 2 boss)
-- [ ] `src/GameEndState.js` (Ending cutscene + NG+ loop)
+- [x] `src/enemy/JellyEnemy.js`, `BoarEnemy.js`
+- [x] `src/enemy/SnakeBossEnemy.js` (World 0 boss)
+- [x] `src/enemy/SpiderBossEnemy.js` (World 1 boss)
+- [x] `src/enemy/FireBossEnemy.js`, `FireBossFistEnemy.js` (World 2 boss)
+- [x] `src/GameEndState.js` (Ending cutscene + NG+ loop)
 - [ ] Verify full `SaveManager` persistence & reset flow
 - [ ] Verify `window.__GAME_DEBUG__` hooks for deterministic QA
 
