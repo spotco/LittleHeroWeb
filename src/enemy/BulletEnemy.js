@@ -16,6 +16,7 @@ export class BulletEnemy extends BaseEnemy {
 
 	constructor() {
 		super();
+		this._is_bullet = true;
 		this.loadGraphic(Resource.BULLET, true, false, 12, 12);
 		this.addAnimation('play', [0, 1, 2], 10);
 		this._hitbox.loadGraphic(Resource.BULLET_HITBOX);

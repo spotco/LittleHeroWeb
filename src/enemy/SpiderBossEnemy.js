@@ -2,8 +2,7 @@ import { FlxG } from '../flixel/FlxG.js';
 import { FlxSprite } from '../flixel/FlxSprite.js';
 import { Resource } from '../Resource.js';
 import { Util } from '../Util.js';
-import { Main } from '../Main.js';
-import { BottomGame } from '../BottomGame.js';
+import { GameStats } from '../GameStats.js';
 import { GameWaves } from '../GameWaves.js';
 import { ChatManager } from '../ChatManager.js';
 import { RotateFadeParticle } from '../particles/RotateFadeParticle.js';
@@ -63,7 +62,7 @@ export class SpiderBossEnemy extends BaseEnemy {
 		g._hitboxes.add(this._butt_hitbox);
 		this.play('stand');
 		this._max_health = 80;
-		if (Main.BOSS_1_HEALTH) {
+		if (GameStats._boss_1_health) {
 			this._health = 1;
 		} else {
 			this._health = this._max_health;
@@ -319,7 +318,7 @@ export class SpiderBossEnemy extends BaseEnemy {
 		}
 		FlxG.play(Resource.SFX_EXPLOSION);
 		FlxG.shake(0.1, 3);
-		BottomGame._freeze_frame = 10;
+		GameStats._freeze_frame = 10;
 		this.kill();
 		this._kill(g);
 		g.boss_defeated();

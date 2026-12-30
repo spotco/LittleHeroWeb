@@ -4,7 +4,6 @@ import { FlxCollision } from '../flixel/FlxCollision.js';
 import { Resource } from '../Resource.js';
 import { Util } from '../Util.js';
 import { GameStats } from '../GameStats.js';
-import { BottomGame } from '../BottomGame.js';
 import { BasePlayerProjectile } from './BasePlayerProjectile.js';
 
 export class SwordPlayerProjectile extends BasePlayerProjectile {
@@ -143,11 +142,11 @@ export class SwordPlayerProjectile extends BasePlayerProjectile {
                 enem._health -= GameStats._sword_damage * enem._sword_damage_mult();
                 if (enem._sword_damage_mult() > 0) {
                     FlxG.shake(0.01, 0.075);
-                    BottomGame._freeze_frame = Math.max(6, BottomGame._freeze_frame);
+                    GameStats._freeze_frame = Math.max(6, GameStats._freeze_frame);
                     FlxG.play(Resource.SFX_HIT);
                 } else {
                     FlxG.shake(0.01, 0.075);
-                    BottomGame._freeze_frame = Math.max(1, BottomGame._freeze_frame);
+                    GameStats._freeze_frame = Math.max(1, GameStats._freeze_frame);
                 }
             }
         }

@@ -16,7 +16,13 @@ import { ArrowReticuleUIParticle } from './particles/ArrowReticuleUIParticle.js'
 import { SweatParticle } from './particles/SweatParticle.js';
 
 export class BottomGame extends FlxState {
-    static _freeze_frame = 0;
+    static get _freeze_frame() {
+        return GameStats._freeze_frame;
+    }
+
+    static set _freeze_frame(v) {
+        GameStats._freeze_frame = v;
+    }
 
     constructor() {
         super();

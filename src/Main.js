@@ -20,7 +20,13 @@ import { SpiderBossEnemy } from './enemy/SpiderBossEnemy.js';
 import { FireBossEnemy } from './enemy/FireBossEnemy.js';
 
 export class Main {
-  static BOSS_1_HEALTH = false;
+  static get BOSS_1_HEALTH() {
+    return GameStats._boss_1_health;
+  }
+
+  static set BOSS_1_HEALTH(v) {
+    GameStats._boss_1_health = Boolean(v);
+  }
 
   static fullscreen_mode() {
     if (typeof document === 'undefined') return;

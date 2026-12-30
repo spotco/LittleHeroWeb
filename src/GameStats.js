@@ -63,6 +63,9 @@ export class GameStats {
 
   static _story = DEFAULTS._story;
 
+  static _freeze_frame = 0;
+  static _boss_1_health = false;
+
   static reset() {
     for (const key of Object.keys(DEFAULTS)) {
       GameStats[key] = DEFAULTS[key];

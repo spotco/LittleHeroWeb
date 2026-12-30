@@ -6,11 +6,11 @@ import { FlxPoint } from '../flixel/FlxPoint.js';
 import { Resource } from '../Resource.js';
 import { Util } from '../Util.js';
 import { GameStats } from '../GameStats.js';
-import { BottomGame } from '../BottomGame.js';
 
 export class BaseEnemy extends FlxSprite {
 	constructor() {
 		super();
+		this._is_bullet = false;
 		this._hitbox = new FlxSprite();
 		this._healthbar = null;
 
@@ -84,7 +84,7 @@ export class BaseEnemy extends FlxSprite {
 			this._healthbar = null;
 		}
 		FlxG.shake(0.01, 0.1);
-		BottomGame._freeze_frame = 6;
+		GameStats._freeze_frame = 6;
 	}
 
 	track_healthbar() {
@@ -114,7 +114,7 @@ export class BaseEnemy extends FlxSprite {
 			this._invuln_ct = 0;
 			this.alpha = 1;
 			FlxG.shake(0.01, 0.15);
-			BottomGame._freeze_frame = 6;
+			GameStats._freeze_frame = 6;
 			FlxG.play(Resource.SFX_ROCKBREAK);
 		} else {
 			this._vx *= 0.96;

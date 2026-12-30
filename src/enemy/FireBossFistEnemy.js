@@ -1,7 +1,7 @@
 import { FlxG } from '../flixel/FlxG.js';
 import { Resource } from '../Resource.js';
 import { Util } from '../Util.js';
-import { Main } from '../Main.js';
+import { GameStats } from '../GameStats.js';
 import { RotateFadeParticle } from '../particles/RotateFadeParticle.js';
 import { BaseEnemy } from './BaseEnemy.js';
 
@@ -33,7 +33,7 @@ export class FireBossFistEnemy extends BaseEnemy {
 		this.play('play');
 		g._hitboxes.add(this._hitbox);
 		this._max_health = 35;
-		if (Main.BOSS_1_HEALTH) {
+		if (GameStats._boss_1_health) {
 			this._health = 1;
 		} else {
 			this._health = this._max_health;

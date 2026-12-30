@@ -1,8 +1,7 @@
 import { FlxG } from '../flixel/FlxG.js';
 import { Resource } from '../Resource.js';
 import { Util } from '../Util.js';
-import { Main } from '../Main.js';
-import { BottomGame } from '../BottomGame.js';
+import { GameStats } from '../GameStats.js';
 import { GameWaves } from '../GameWaves.js';
 import { ChatManager } from '../ChatManager.js';
 import { RotateFadeParticle } from '../particles/RotateFadeParticle.js';
@@ -54,7 +53,7 @@ export class SnakeBossEnemy extends BaseEnemy {
 		g._bottom_game_ui.track_boss(this);
 		g._hitboxes.add(this._hitbox);
 		this._max_health = 50;
-		if (Main.BOSS_1_HEALTH) {
+		if (GameStats._boss_1_health) {
 			this._health = 1;
 		} else {
 			this._health = this._max_health;
@@ -233,7 +232,7 @@ export class SnakeBossEnemy extends BaseEnemy {
 			if (enem && enem.alive) enem._health = 0;
 		}
 		FlxG.shake(0.1, 3);
-		BottomGame._freeze_frame = 10;
+		GameStats._freeze_frame = 10;
 		this.kill();
 		this._kill(g);
 		g.boss_defeated();

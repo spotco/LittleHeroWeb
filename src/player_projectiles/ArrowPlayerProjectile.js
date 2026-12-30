@@ -4,7 +4,6 @@ import { FlxCollision } from '../flixel/FlxCollision.js';
 import { Resource } from '../Resource.js';
 import { Util } from '../Util.js';
 import { GameStats } from '../GameStats.js';
-import { BottomGame } from '../BottomGame.js';
 import { BasePlayerProjectile } from './BasePlayerProjectile.js';
 import { RotateFadeParticle } from '../particles/RotateFadeParticle.js';
 
@@ -68,7 +67,7 @@ export class ArrowPlayerProjectile extends BasePlayerProjectile {
                     .p_set_ctspeed(0.05)
                     .p_set_scale(Util.float_random(1, 1.3));
                 FlxG.shake(0.005, 0.035);
-                BottomGame._freeze_frame = 3;
+                GameStats._freeze_frame = 3;
                 FlxG.play(Resource.SFX_HIT);
             }
         }

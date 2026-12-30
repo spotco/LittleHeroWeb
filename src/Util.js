@@ -8,7 +8,6 @@ import {
   decodeAudioKey,
   onAudioUnlock,
 } from './Resource.js';
-import { BulletEnemy } from './enemy/BulletEnemy.js';
 
 export class Util {
   static WID = 1000;
@@ -282,7 +281,7 @@ export class Util {
     let ct_alive = 0;
     for (let i = 0; i < g._enemies.members.length; i++) {
       const enem = g._enemies.members[i];
-      if (enem && enem.alive && Util.pt_in_world(enem.x, enem.y, 2000) && !(enem instanceof BulletEnemy)) {
+      if (enem && enem.alive && Util.pt_in_world(enem.x, enem.y, 2000) && !enem._is_bullet) {
         ct_alive++;
       }
     }
