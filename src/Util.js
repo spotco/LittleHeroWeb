@@ -44,6 +44,35 @@ export class Util {
   static _right_mouse_just_down = false;
   static RIGHT_MOUSE_PRESSED = false;
 
+  static IS_TOUCH = false;
+  static TOUCH = {
+    moveX: 0,
+    moveY: 0,
+    joyActive: false,
+    swordDown: false,
+    swordJustPressed: false,
+    swordAimActive: false,
+    swordAimX: 0,
+    swordAimY: 0,
+    bowDown: false,
+    bowJustReleased: false,
+    bowAimActive: false,
+    bowAimX: 0,
+    bowAimY: 0,
+    bowLastAimX: 1,
+    bowLastAimY: 0,
+    lastFacingX: 1,
+    lastFacingY: 0,
+  };
+
+  static _mute_listeners = [];
+
+  static on_mute_change(cb) {
+    if (typeof cb === 'function') {
+      Util._mute_listeners.push(cb);
+    }
+  }
+
   static float_random(min, max) {
     return min + Math.random() * (max - min);
   }
@@ -180,6 +209,11 @@ export class Util {
     } else if (Util._cur_song) {
       Util._start_bgm_node(Util._cur_song);
     }
+    for (let i = 0; i < Util._mute_listeners.length; i++) {
+      try {
+        Util._mute_listeners[i](Util._mute);
+      } catch (_) {}
+    }
   }
 
   static get_current_bgm() {
@@ -295,7 +329,36 @@ export class Util {
   }
 
   static get_is_right_mouse_or_equiv_pressed() {
-    return Util.RIGHT_MOUSE_PRESSED || Boolean(FlxG.keys.SPACE);
+    return Util.RIGHT_MOUSE_PRESSED || Boolean(FlxG.keys.SPACE) || Util.TOUCH.bowDown;
+  }
+
+  static get_is_sword_pressed() {
+    return FlxG.mouse.pressed() || Util.TOUCH.swordDown;
+  }
+
+  static get_is_sword_just_pressed() {
+    return FlxG.mouse.justPressed() || Util.TOUCH.swordJustPressed;
+  }
+
+  static reset_touch_frame() {
+    Util.TOUCH.swordJustPressed = false;
+    Util.TOUCH.bowJustReleased = false;
+  }
+
+  static reset_touch_all() {
+    Util.TOUCH.moveX = 0;
+    Util.TOUCH.moveY = 0;
+    Util.TOUCH.joyActive = false;
+    Util.TOUCH.swordDown = false;
+    Util.TOUCH.swordJustPressed = false;
+    Util.TOUCH.swordAimActive = false;
+    Util.TOUCH.swordAimX = 0;
+    Util.TOUCH.swordAimY = 0;
+    Util.TOUCH.bowDown = false;
+    Util.TOUCH.bowJustReleased = false;
+    Util.TOUCH.bowAimActive = false;
+    Util.TOUCH.bowAimX = 0;
+    Util.TOUCH.bowAimY = 0;
   }
 }
 

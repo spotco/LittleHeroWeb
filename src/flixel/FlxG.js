@@ -46,6 +46,8 @@ const mouse = {
   _pressed: false,
   _justPressed: false,
   cursorKey: null,
+  hasMoved: false,
+  visible: false,
   pressed() {
     return this._pressed;
   },
@@ -77,6 +79,8 @@ export const FlxG = {
   height: 500,
   elapsed: 1 / 60,
   mute: false,
+  isTouch: false,
+  paused: false,
   state: null,
   keys,
   mouse,

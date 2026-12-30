@@ -9,6 +9,7 @@ import {
 import { GameStats } from './GameStats.js';
 import { SaveManager } from './SaveManager.js';
 import { Util } from './Util.js';
+import { TouchControls } from './TouchControls.js';
 import { TopState } from './TopState.js';
 import { ShopState } from './ShopState.js';
 import { BottomGame } from './BottomGame.js';
@@ -258,7 +259,54 @@ function installDebugAPI() {
         currentBgm: Util.get_current_bgm(),
       };
     },
+
+    isTouch() {
+      return Boolean(Util.IS_TOUCH);
+    },
+
+    isPaused() {
+      return Boolean(FlxG.paused);
+    },
   };
+}
+
+function attachTwoStepReset(btn, onConfirmed) {
+  if (!btn) return { disarm() {} };
+  let armed = false;
+  let timer = null;
+
+  const disarm = () => {
+    armed = false;
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    btn.textContent = 'Reset Save';
+    btn.classList.remove('confirm-armed');
+  };
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    unlockAudio();
+    if (!armed) {
+      armed = true;
+      btn.textContent = 'Confirm Reset?';
+      btn.classList.add('confirm-armed');
+      timer = setTimeout(disarm, 3500);
+    } else {
+      disarm();
+      onConfirmed();
+    }
+    btn.blur();
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (armed && !btn.contains(e.target)) {
+      disarm();
+    }
+  });
+
+  return { disarm };
 }
 
 function boot() {
@@ -268,33 +316,147 @@ function boot() {
   if (!ctx) return;
 
   installDebugAPI();
+  TouchControls.init();
 
-  const resetBtn = document.getElementById('reset-save-btn');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', (e) => {
+  const touchMuteBtn = document.getElementById('touch-mute-btn');
+  const touchPauseBtn = document.getElementById('touch-pause-btn');
+  const pauseOverlay = document.getElementById('pause-overlay');
+  const pauseResumeBtn = document.getElementById('pause-resume-btn');
+  const pauseMuteBtn = document.getElementById('pause-mute-btn');
+  const pauseResetBtn = document.getElementById('pause-reset-btn');
+  const footerResetBtn = document.getElementById('reset-save-btn');
+
+  const syncMuteButtons = () => {
+    const muted = Boolean(FlxG.mute);
+    if (touchMuteBtn) {
+      touchMuteBtn.textContent = muted ? 'Unmute' : 'Mute';
+      touchMuteBtn.classList.toggle('muted', muted);
+    }
+    if (pauseMuteBtn) {
+      pauseMuteBtn.textContent = muted ? 'Unmute' : 'Mute';
+    }
+  };
+  Util.on_mute_change(syncMuteButtons);
+  syncMuteButtons();
+
+  let pauseResetCtrl = { disarm() {} };
+
+  const setPaused = (paused) => {
+    const next = Boolean(paused);
+    if (FlxG.paused === next) return;
+    FlxG.paused = next;
+    document.body.classList.toggle('game-paused', next);
+    if (next) {
+      FlxG.keys._resetAll();
+      FlxG.mouse._onMouseUp();
+      Util.RIGHT_MOUSE_PRESSED = false;
+      Util.set_right_mouse_down(false);
+      TouchControls.resetAll();
+    } else {
+      pauseResetCtrl.disarm();
+    }
+  };
+
+  if (window.__GAME_DEBUG__) {
+    window.__GAME_DEBUG__.setPaused = setPaused;
+  }
+
+  const doResetSave = () => {
+    setPaused(false);
+    TouchControls.resetAll();
+    if (window.__GAME_DEBUG__) {
+      window.__GAME_DEBUG__.resetSave();
+    }
+  };
+
+  attachTwoStepReset(footerResetBtn, doResetSave);
+  pauseResetCtrl = attachTwoStepReset(pauseResetBtn, doResetSave);
+
+  if (touchMuteBtn) {
+    touchMuteBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (window.__GAME_DEBUG__) {
-        window.__GAME_DEBUG__.resetSave();
-      }
-      resetBtn.blur();
+      unlockAudio();
+      Util.mute_toggle();
+      touchMuteBtn.blur();
     });
   }
 
-  const updatePointerCoords = (e) => {
+  if (touchPauseBtn) {
+    touchPauseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudio();
+      setPaused(!FlxG.paused);
+      touchPauseBtn.blur();
+    });
+  }
+
+  if (pauseResumeBtn) {
+    pauseResumeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudio();
+      setPaused(false);
+      pauseResumeBtn.blur();
+    });
+  }
+
+  if (pauseMuteBtn) {
+    pauseMuteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudio();
+      Util.mute_toggle();
+      pauseMuteBtn.blur();
+    });
+  }
+
+  const updateClientCoords = (clientX, clientY) => {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    FlxG.mouse.x = ((e.clientX - rect.left) / rect.width) * FlxG.width;
-    FlxG.mouse.y = ((e.clientY - rect.top) / rect.height) * FlxG.height;
+    FlxG.mouse.x = ((clientX - rect.left) / rect.width) * FlxG.width;
+    FlxG.mouse.y = ((clientY - rect.top) / rect.height) * FlxG.height;
   };
 
-  canvas.addEventListener('contextmenu', (e) => {
+  const updatePointerCoords = (e) => {
+    updateClientCoords(e.clientX, e.clientY);
+  };
+
+  document.addEventListener('contextmenu', (e) => {
     e.preventDefault();
   });
 
-  window.addEventListener('pointermove', updatePointerCoords);
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+      updatePointerCoords(e);
+      if (!Util.IS_TOUCH) {
+        FlxG.mouse.hasMoved = true;
+        FlxG.mouse.visible = true;
+      }
+    } else if (e.pointerType === 'touch') {
+      if (!(FlxG.state instanceof BottomGame)) {
+        updatePointerCoords(e);
+      }
+    } else {
+      updatePointerCoords(e);
+    }
+  });
+
+  let canvasPointerId = null;
+  let canvasTouchId = null;
 
   canvas.addEventListener('pointerdown', (e) => {
     unlockAudio();
+    if (FlxG.paused) return;
+
+    if (e.pointerType === 'touch') {
+      TouchControls.activateTouchMode();
+      if (FlxG.state instanceof BottomGame) {
+        return;
+      }
+      canvasPointerId = e.pointerId;
+      updatePointerCoords(e);
+      FlxG.mouse._onMouseDown();
+      return;
+    }
+
     updatePointerCoords(e);
     if (e.button === 0) {
       FlxG.mouse._onMouseDown();
@@ -304,7 +466,33 @@ function boot() {
     }
   });
 
-  window.addEventListener('pointerup', (e) => {
+  canvas.addEventListener(
+    'touchstart',
+    (e) => {
+      e.preventDefault();
+      unlockAudio();
+      TouchControls.activateTouchMode();
+      if (FlxG.paused || FlxG.state instanceof BottomGame) return;
+      if (canvasPointerId !== null || canvasTouchId !== null) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      canvasTouchId = t.identifier;
+      updateClientCoords(t.clientX, t.clientY);
+      FlxG.mouse._onMouseDown();
+    },
+    { passive: false }
+  );
+
+  const handleCanvasPointerUp = (e) => {
+    if (canvasPointerId !== null && e.pointerId === canvasPointerId) {
+      canvasPointerId = null;
+      if (!(FlxG.state instanceof BottomGame)) {
+        updatePointerCoords(e);
+      }
+      FlxG.mouse._onMouseUp();
+      return;
+    }
+    if (e.pointerType === 'touch') return;
     updatePointerCoords(e);
     if (e.button === 0) {
       FlxG.mouse._onMouseUp();
@@ -312,7 +500,23 @@ function boot() {
       Util.RIGHT_MOUSE_PRESSED = false;
       Util.set_right_mouse_down(false);
     }
-  });
+  };
+
+  window.addEventListener('pointerup', handleCanvasPointerUp);
+  window.addEventListener('pointercancel', handleCanvasPointerUp);
+
+  const handleCanvasTouchEnd = (e) => {
+    if (canvasTouchId === null || !e.changedTouches) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === canvasTouchId) {
+        canvasTouchId = null;
+        FlxG.mouse._onMouseUp();
+        break;
+      }
+    }
+  };
+  window.addEventListener('touchend', handleCanvasTouchEnd);
+  window.addEventListener('touchcancel', handleCanvasTouchEnd);
 
   canvas.addEventListener('mouseleave', () => {
     Util.RIGHT_MOUSE_PRESSED = false;
@@ -320,14 +524,23 @@ function boot() {
   });
 
   window.addEventListener('blur', () => {
+    canvasPointerId = null;
+    canvasTouchId = null;
     Util.RIGHT_MOUSE_PRESSED = false;
     Util.set_right_mouse_down(false);
     FlxG.mouse._onMouseUp();
     FlxG.keys._resetAll();
+    TouchControls.resetAll();
   });
 
   window.addEventListener('keydown', (e) => {
     unlockAudio();
+    if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      e.preventDefault();
+      setPaused(!FlxG.paused);
+      return;
+    }
+    if (FlxG.paused) return;
     if (
       e.code === 'Space' ||
       e.code === 'ArrowUp' ||
@@ -369,27 +582,47 @@ function boot() {
     const MAX_STEPS = 5;
     let accumulator = 0;
     let lastTime = performance.now();
+    let lastIsBottom = false;
+
+    const syncStateClass = () => {
+      const isBottom = FlxG.state instanceof BottomGame;
+      if (isBottom !== lastIsBottom) {
+        lastIsBottom = isBottom;
+        document.body.classList.toggle('state-bottom', isBottom);
+        if (!isBottom) {
+          TouchControls.resetAll();
+        }
+      }
+    };
+    syncStateClass();
 
     const frame = (now) => {
       const dt = Math.min(0.25, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
-      accumulator += dt;
 
-      let steps = 0;
-      while (accumulator >= STEP && steps < MAX_STEPS) {
-        FlxG.elapsed = STEP;
-        FlxG._inUpdate = true;
-        if (FlxG.state) {
-          FlxG.state.update();
+      if (FlxG.paused) {
+        accumulator = 0;
+      } else {
+        accumulator += dt;
+        let steps = 0;
+        while (accumulator >= STEP && steps < MAX_STEPS) {
+          FlxG.elapsed = STEP;
+          FlxG._inUpdate = true;
+          if (FlxG.state) {
+            FlxG.state.update();
+          }
+          FlxG._inUpdate = false;
+          FlxG._applyPendingState();
+          FlxG._updateShake(STEP);
+          FlxG._endFrame();
+          Util.reset_touch_frame();
+
+          accumulator -= STEP;
+          steps++;
         }
-        FlxG._inUpdate = false;
-        FlxG._applyPendingState();
-        FlxG._updateShake(STEP);
-        FlxG._endFrame();
-
-        accumulator -= STEP;
-        steps++;
       }
+
+      syncStateClass();
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = '#000000';
@@ -402,7 +635,13 @@ function boot() {
       }
       ctx.restore();
 
-      if (FlxG.mouse.cursorKey) {
+      if (
+        FlxG.mouse.cursorKey &&
+        FlxG.mouse.hasMoved &&
+        FlxG.mouse.visible &&
+        !FlxG.isTouch &&
+        !FlxG.paused
+      ) {
         const cursorImg = getImage(FlxG.mouse.cursorKey);
         if (cursorImg) {
           ctx.drawImage(cursorImg, Math.round(FlxG.mouse.x), Math.round(FlxG.mouse.y));

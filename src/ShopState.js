@@ -249,6 +249,8 @@ export class ShopState extends FlxState {
         this._fade_cover = new FlxSprite();
         this._fadeout = false;
         this._fadein = true;
+        this._selected_touch_button = null;
+        this._selected_touch_item = null;
     }
 
     owned_items() {
@@ -293,7 +295,14 @@ export class ShopState extends FlxState {
         this._text_title = Util.cons_text(25 + 5, 250 + 5, "Upgrades", 0xFFFFFF, 26);
         this.add(this._text_title);
 
-        this._text_desc = Util.cons_text(25 + 5, 290, "Click a Skill to upgrade!", 0xFFFFFF, 16, 320 - 10);
+        this._text_desc = Util.cons_text(
+            25 + 5,
+            290,
+            Util.IS_TOUCH ? "Tap a Skill to inspect!" : "Click a Skill to upgrade!",
+            0xFFFFFF,
+            16,
+            320 - 10
+        );
         this.add(this._text_desc);
 
         this._price_disp = Util.cons_text(25 + 5, 360, "Price: 0", 0xFFFFFF, 16, 320 - 10);
@@ -366,12 +375,67 @@ export class ShopState extends FlxState {
             }
         }
 
+        this._gold_disp.text = "Gold: " + GameStats._gold;
+
+        if (Util.IS_TOUCH) {
+            for (const b of this._buttons) {
+                b._updateTouchVisual(this, b === this._selected_touch_button);
+            }
+            this._continue.set_scale(1);
+
+            if (FlxG.mouse.justPressed()) {
+                const hitContinue =
+                    Util.pt_dist(FlxG.mouse.x, FlxG.mouse.y, this._continue.x + 40, this._continue.y + 95) < 95 ||
+                    (FlxG.mouse.x >= this._continue.x - 10 &&
+                        FlxG.mouse.x <= Util.WID &&
+                        FlxG.mouse.y >= this._continue.y - 10 &&
+                        FlxG.mouse.y <= Util.HEI);
+
+                if (hitContinue) {
+                    this._continue.set_scale(1.2);
+                    this._fadeout = true;
+                    this._fade_cover.alpha = 0;
+                    FlxG.play(Resource.SFX_POWERUP);
+                } else {
+                    let nearest = null;
+                    let nearestDist = 34;
+                    for (const b of this._buttons) {
+                        const d = Util.pt_dist(FlxG.mouse.x, FlxG.mouse.y, b.x + 30, b.y + 30);
+                        if (d < nearestDist) {
+                            nearestDist = d;
+                            nearest = b;
+                        }
+                    }
+
+                    if (nearest) {
+                        if (this._selected_touch_button === nearest) {
+                            if (this.item_available(nearest._info) && !this.own_item(nearest._info)) {
+                                this.click_info(nearest._info, nearest.x + 30, nearest.y + 30);
+                            }
+                            this.hover_info(nearest._info, true);
+                        } else {
+                            this._selected_touch_button = nearest;
+                            this._selected_touch_item = nearest._info;
+                            this.hover_info(nearest._info, true);
+                        }
+                    } else {
+                        this._selected_touch_button = null;
+                        this._selected_touch_item = null;
+                        this._text_title.text = "Upgrades";
+                        this._text_desc.text = "Tap a Skill to inspect!";
+                        this._price_disp.text = "Price: 0";
+                        this._gold_disp.color = 0xFFFFFF;
+                    }
+                }
+            }
+            return;
+        }
+
         let cursor = false;
         for (const b of this._buttons) {
             const over = b._update(this);
             cursor = cursor || over;
         }
-        this._gold_disp.text = "Gold: " + GameStats._gold;
 
         if (Util.pt_dist(FlxG.mouse.x, FlxG.mouse.y, this._continue.x + 40, this._continue.y + 95) < 80) {
             this._continue.set_scale(1.3);
@@ -386,27 +450,34 @@ export class ShopState extends FlxState {
         }
     }
 
-    hover_info(info) {
+    hover_info(info, isTouch = false) {
         this._text_title.text = info.name;
-        this._text_desc.text = info.desc;
+        const baseDesc = (Util.IS_TOUCH && info.id === "sword_damage_2")
+            ? "Hold down SWORD to spin!"
+            : info.desc;
+
         if (this.own_item(info)) {
+            this._text_desc.text = baseDesc;
             this._price_disp.text = "Owned";
             this._gold_disp.color = 0xFFCC00;
         } else if (this.item_available(info)) {
             this._price_disp.text = "Price: " + info.price;
             if (info.price > GameStats._gold) {
+                this._text_desc.text = isTouch ? (baseDesc + "\nNot enough gold!") : baseDesc;
                 this._gold_disp.color = 0xFF0000;
             } else {
+                this._text_desc.text = isTouch ? (baseDesc + "\nTap again to buy!") : baseDesc;
                 this._gold_disp.color = 0x00FF00;
             }
         } else {
+            this._text_desc.text = isTouch ? (baseDesc + "\nUnlock previous skill first.") : baseDesc;
             this._price_disp.text = "Locked";
             this._gold_disp.color = 0x999999;
         }
     }
 
     click_info(info, bx = 0, by = 0) {
-        if (!info.owned && GameStats._gold >= info.price) {
+        if (!info.owned && this.item_available(info) && GameStats._gold >= info.price) {
             FlxG.play(Resource.SFX_POWERUP);
             GameStats._gold -= info.price;
             info.owned = true;
@@ -419,7 +490,13 @@ export class ShopState extends FlxState {
                     .p_set_scale(Util.float_random(1, 2))
                     .p_set_delay(Util.float_random(0, 6));
             }
-            for (const b of this._buttons) b._update(this);
+            if (Util.IS_TOUCH) {
+                for (const b of this._buttons) {
+                    b._updateTouchVisual(this, b === this._selected_touch_button);
+                }
+            } else {
+                for (const b of this._buttons) b._update(this);
+            }
         }
     }
 }

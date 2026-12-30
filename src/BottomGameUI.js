@@ -154,7 +154,7 @@ export class BottomGameUI extends FlxGroup {
             this.boss_bar_pct(0);
         }
 
-        if (Util.RIGHT_MOUSE_PRESSED || FlxG.keys.SPACE) {
+        if (Util.get_is_right_mouse_or_equiv_pressed()) {
             if (this._cur_mouse !== Resource.MOUSE_CROSSBOW) {
                 FlxG.mouse.show(Resource.MOUSE_CROSSBOW);
                 this._cur_mouse = Resource.MOUSE_CROSSBOW;

@@ -219,7 +219,11 @@ export class GameWaves {
                 GameWaves.random_spot_not_near_player(g);
                 TinySpiderEnemy.cons(g._enemies).init(GameWaves._random_spot.x, GameWaves._random_spot.y, g);
             }
-            g._bottom_game_ui.tutorial_text_for("WASD to move, and left click to swing your sword.");
+            g._bottom_game_ui.tutorial_text_for(
+                Util.IS_TOUCH
+                    ? "Use Left Stick to move, and SWORD to swing."
+                    : "WASD to move, and left click to swing your sword."
+            );
             GameWaves._ct = 5000;
             GameWaves._wave++;
         } else if (GameWaves._wave === 2) {
@@ -227,7 +231,11 @@ export class GameWaves {
                 GameWaves.random_spot_not_near_player(g);
                 TinySpiderEnemy.cons(g._enemies).init(GameWaves._random_spot.x, GameWaves._random_spot.y, g);
             }
-            g._bottom_game_ui.tutorial_text_for("Space (or Right Click) to fire your crossbow.");
+            g._bottom_game_ui.tutorial_text_for(
+                Util.IS_TOUCH
+                    ? "Hold BOW to aim, release to fire your crossbow."
+                    : "Space (or Right Click) to fire your crossbow."
+            );
             GameWaves._ct = 5000;
             GameWaves._wave++;
         } else if (GameWaves._wave === 3) {

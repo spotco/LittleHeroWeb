@@ -10,6 +10,7 @@ export class ShopButton extends FlxSprite {
         this.y = y - this.frameHeight / 2;
         this._info = info;
         this._items = items;
+        this._selected = false;
         this.color = 0x888888;
         this.set_scale(0.4);
         this.alpha = 0.6;
@@ -20,6 +21,7 @@ export class ShopButton extends FlxSprite {
     }
 
     _update(shop) {
+        this._selected = false;
         if (shop.own_item(this._info)) {
             this.color = 0xFFFFCC;
             this.set_scale(0.7);
@@ -52,5 +54,39 @@ export class ShopButton extends FlxSprite {
             }
         }
         return this.mouse_over();
+    }
+
+    _updateTouchVisual(shop, isSelected) {
+        this._selected = Boolean(isSelected);
+        if (shop.own_item(this._info)) {
+            this.color = 0xFFFFCC;
+            this.set_scale(this._selected ? 0.9 : 0.7);
+            this.alpha = this._selected ? 0.95 : 0.7;
+        } else if (shop.item_available(this._info)) {
+            this.color = 0xFFFFFF;
+            this.set_scale(this._selected ? 1.35 : 1);
+            this.alpha = 1;
+        } else {
+            this.color = 0x888888;
+            this.set_scale(this._selected ? 0.7 : 0.4);
+            this.alpha = this._selected ? 0.85 : 0.6;
+        }
+    }
+
+    draw(ctx) {
+        if (this._selected && this.visible) {
+            const cx = this.x + (this.frameWidth || 60) * 0.5;
+            const cy = this.y + (this.frameHeight || 60) * 0.5;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 224, 102, 0.22)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#ffe066';
+            ctx.stroke();
+            ctx.restore();
+        }
+        super.draw(ctx);
     }
 }

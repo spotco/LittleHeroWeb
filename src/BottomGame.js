@@ -3,6 +3,8 @@ import { FlxGroup } from './flixel/FlxGroup.js';
 import { FlxSprite } from './flixel/FlxSprite.js';
 import { FlxState } from './flixel/FlxState.js';
 import { Resource } from './Resource.js';
+import { Util } from './Util.js';
+import { TouchControls } from './TouchControls.js';
 import { GameStats } from './GameStats.js';
 import { SaveManager } from './SaveManager.js';
 import { GameWaves } from './GameWaves.js';
@@ -155,6 +157,10 @@ export class BottomGame extends FlxState {
             FlxG.play(Resource.SFX_GAMEOVER);
             this._spin_out_ct = 50;
             return;
+        }
+
+        if (Util.IS_TOUCH) {
+            TouchControls.updateBottomGameAim(this);
         }
 
         this._player._update(this);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Little Hero</title>
   <link rel="icon" type="image/png" href="img/dreamingknight_icon.png">
   <style>
@@ -17,6 +17,10 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --footer-h: 28px;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -24,21 +28,46 @@
       height: 100dvh;
       background: #000000;
       overflow: hidden;
+      overscroll-behavior: none;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
       touch-action: none;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
+    #game-canvas,
+    button,
+    .touch-ui,
+    .touch-ui * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #game-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
     #game-canvas {
       display: block;
-      width: min(100vw, 200dvh);
-      height: min(50vw, 100dvh);
-      max-width: 100vw;
-      max-height: 100dvh;
+      width: min(100vw, calc((100dvh - var(--footer-h)) * 2));
+      height: min(50vw, calc(100dvh - var(--footer-h)));
+      max-width: 100%;
+      max-height: 100%;
       aspect-ratio: 2 / 1;
       background: #000000;
       cursor: none;
@@ -47,14 +76,17 @@
     }
 
     #footer-links {
-      position: fixed;
-      right: 12px;
-      bottom: 8px;
+      flex: 0 0 var(--footer-h);
+      height: var(--footer-h);
+      width: 100%;
       display: flex;
       align-items: center;
+      justify-content: flex-end;
+      padding: 0 12px;
       gap: 8px;
       font-size: 12px;
       color: rgba(255, 255, 255, 0.45);
+      background: #000000;
       z-index: 10;
     }
 
@@ -62,12 +94,14 @@
     #footer-links button {
       background: none;
       border: none;
-      padding: 0;
+      padding: 2px 6px;
       margin: 0;
+      border-radius: 4px;
       font: inherit;
-      color: rgba(255, 255, 255, 0.55);
+      color: rgba(255, 255, 255, 0.58);
       text-decoration: none;
       cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
     #footer-links a:hover,
@@ -75,15 +109,415 @@
       color: #ffffff;
       text-decoration: underline;
     }
+
+    #footer-links button.confirm-armed {
+      color: #ffd0d0;
+      background: rgba(210, 45, 45, 0.38);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Hide touch UI completely on desktop */
+    #touch-top-bar,
+    #touch-controls {
+      display: none;
+    }
+
+    /* Hide footer immediately on coarse pointer / touch mode */
+    @media (pointer: coarse) {
+      :root {
+        --footer-h: 0px;
+      }
+      #footer-links {
+        display: none;
+      }
+    }
+
+    body.touch-mode {
+      --footer-h: 0px;
+    }
+
+    body.touch-mode #footer-links {
+      display: none;
+    }
+
+    body.touch-mode #game-canvas {
+      cursor: auto;
+    }
+
+    /* Touch Top Bar (Mute + Pause) */
+    .touch-top-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(16, 18, 24, 0.65);
+      color: rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      font-family: 'game', system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      padding: 6px 14px;
+      min-height: 32px;
+      min-width: 72px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .touch-top-btn:active,
+    .touch-top-btn.active {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.72);
+      transform: scale(0.96);
+    }
+
+    .touch-top-btn.muted {
+      border-color: rgba(255, 130, 130, 0.55);
+      color: #ffb8b8;
+    }
+
+    /* Virtual Joystick */
+    #touch-joystick {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 70%);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    #touch-joystick.active {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 70%);
+    }
+
+    #touch-joystick-knob {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.62), rgba(200, 210, 230, 0.32));
+      border: 2px solid rgba(255, 255, 255, 0.68);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translate3d(0px, 0px, 0px);
+      will-change: transform;
+    }
+
+    #touch-joystick.active #touch-joystick-knob {
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.9), rgba(220, 235, 255, 0.55));
+      border-color: #ffffff;
+    }
+
+    /* Action Buttons (Sword & Bow) */
+    #touch-actions {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .touch-action-btn {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.18), rgba(18, 22, 32, 0.52));
+      color: rgba(255, 255, 255, 0.92);
+      font-family: 'game', system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      touch-action: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.08s ease, border-color 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .touch-action-btn .btn-icon {
+      font-size: 18px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .touch-action-btn .btn-label {
+      font-size: 11px;
+      line-height: 1.1;
+      pointer-events: none;
+    }
+
+    #touch-sword-btn {
+      border-color: rgba(255, 210, 120, 0.55);
+    }
+
+    #touch-bow-btn {
+      border-color: rgba(130, 215, 255, 0.55);
+      margin-bottom: 22px;
+    }
+
+    #touch-sword-btn.active {
+      transform: scale(0.93);
+      border-color: #ffe28a;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 215, 110, 0.48), rgba(180, 115, 20, 0.55));
+      box-shadow: 0 0 18px rgba(255, 210, 100, 0.55);
+    }
+
+    #touch-bow-btn.active {
+      transform: scale(0.93);
+      border-color: #9ce4ff;
+      background: radial-gradient(circle at 35% 30%, rgba(120, 215, 255, 0.48), rgba(20, 110, 175, 0.55));
+      box-shadow: 0 0 18px rgba(120, 215, 255, 0.55);
+    }
+
+    /* Portrait Touch Layout (aspect-ratio < 1): Canvas in upper half, controls cleanly docked below */
+    @media (max-aspect-ratio: 999 / 1000) {
+      body.touch-mode {
+        justify-content: flex-start;
+      }
+
+      body.touch-mode #touch-top-bar {
+        display: flex;
+        flex: 0 0 auto;
+        width: 100%;
+        padding: max(10px, env(safe-area-inset-top)) 16px 8px;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        z-index: 30;
+      }
+
+      body.touch-mode .touch-top-btn {
+        min-height: 38px;
+        min-width: 92px;
+        font-size: 13px;
+      }
+
+      body.touch-mode #game-canvas {
+        width: 100vw;
+        height: 50vw;
+      }
+
+      body.touch-mode.state-bottom #game-stage {
+        flex: 0 0 auto;
+        padding-top: 6px;
+      }
+
+      body.touch-mode.state-bottom:not(.game-paused) #touch-controls {
+        display: flex;
+        flex: 1 1 auto;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px max(36px, env(safe-area-inset-bottom));
+        z-index: 25;
+      }
+
+      body.touch-mode #touch-joystick {
+        width: 140px;
+        height: 140px;
+      }
+
+      body.touch-mode .touch-action-btn {
+        width: 76px;
+        height: 76px;
+      }
+    }
+
+    /* Landscape Touch Layout (aspect-ratio >= 1): Full height 2:1 canvas, translucent edge controls */
+    @media (min-aspect-ratio: 1 / 1) {
+      body.touch-mode #game-stage {
+        width: 100vw;
+        height: 100dvh;
+      }
+
+      body.touch-mode #game-canvas {
+        width: min(100vw, 200dvh);
+        height: min(50vw, 100dvh);
+      }
+
+      body.touch-mode #touch-top-bar {
+        display: flex;
+        position: fixed;
+        top: max(6px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        align-items: center;
+        gap: 10px;
+        z-index: 30;
+      }
+
+      body.touch-mode .touch-top-btn {
+        min-height: 30px;
+        min-width: 68px;
+        padding: 4px 12px;
+        font-size: 11px;
+        background: rgba(10, 12, 18, 0.56);
+      }
+
+      body.touch-mode.state-bottom:not(.game-paused) #touch-controls {
+        display: block;
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 25;
+      }
+
+      body.touch-mode #touch-joystick {
+        position: absolute;
+        left: max(16px, env(safe-area-inset-left));
+        bottom: max(22px, env(safe-area-inset-bottom));
+        width: 122px;
+        height: 122px;
+        pointer-events: auto;
+        opacity: 0.85;
+      }
+
+      body.touch-mode #touch-actions {
+        position: absolute;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(22px, env(safe-area-inset-bottom));
+        gap: 14px;
+        pointer-events: none;
+      }
+
+      body.touch-mode .touch-action-btn {
+        width: 68px;
+        height: 68px;
+        pointer-events: auto;
+        opacity: 0.86;
+      }
+
+      body.touch-mode #touch-bow-btn {
+        margin-bottom: 18px;
+      }
+    }
+
+    /* Pause Modal Overlay */
+    #pause-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    body.game-paused #pause-overlay {
+      display: flex;
+    }
+
+    #pause-card {
+      width: min(300px, 88vw);
+      background: rgba(18, 20, 28, 0.96);
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+
+    #pause-title {
+      margin: 0 0 4px 0;
+      font-family: 'game', system-ui, -apple-system, sans-serif;
+      font-size: 24px;
+      color: #ffffff;
+      letter-spacing: 0.06em;
+    }
+
+    .pause-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-family: 'game', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .pause-btn:hover,
+    .pause-btn:active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.7);
+    }
+
+    #pause-resume-btn {
+      background: rgba(65, 165, 95, 0.35);
+      border-color: rgba(115, 225, 145, 0.65);
+    }
+
+    #pause-reset-btn {
+      background: rgba(170, 50, 50, 0.22);
+      border-color: rgba(255, 120, 120, 0.45);
+      color: #ffcccc;
+    }
+
+    #pause-reset-btn.confirm-armed {
+      background: rgba(220, 45, 45, 0.72);
+      border-color: #ff8888;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
-  <canvas id="game-canvas" width="1000" height="500"></canvas>
+  <div id="touch-top-bar" class="touch-ui" aria-label="Game utility controls">
+    <button id="touch-mute-btn" class="touch-top-btn" type="button">Mute</button>
+    <button id="touch-pause-btn" class="touch-top-btn" type="button">Pause</button>
+  </div>
+
+  <div id="game-stage">
+    <canvas id="game-canvas" width="1000" height="500"></canvas>
+  </div>
+
+  <div id="touch-controls" class="touch-ui" aria-label="Touch gameplay controls">
+    <div id="touch-joystick" role="application" aria-label="Movement joystick">
+      <div id="touch-joystick-knob"></div>
+    </div>
+    <div id="touch-actions">
+      <button id="touch-sword-btn" class="touch-action-btn" type="button" aria-label="Sword attack">
+        <span class="btn-label">SWORD</span>
+      </button>
+      <button id="touch-bow-btn" class="touch-action-btn" type="button" aria-label="Crossbow aim and fire">
+        <span class="btn-label">BOW</span>
+      </button>
+    </div>
+  </div>
+
   <div id="footer-links">
     <button id="reset-save-btn" type="button">Reset Save</button>
     <span aria-hidden="true">&middot;</span>
     <a href="https://github.com/spotco/littlehero" target="_blank" rel="noopener noreferrer">original source</a>
   </div>
+
+  <div id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div id="pause-card">
+      <h2 id="pause-title">PAUSED</h2>
+      <button id="pause-resume-btn" class="pause-btn" type="button">Resume</button>
+      <button id="pause-mute-btn" class="pause-btn" type="button">Mute</button>
+      <button id="pause-reset-btn" class="pause-btn" type="button">Reset Save</button>
+    </div>
+  </div>
+
   <script type="module" src="src/Main.js"></script>
 </body>
 </html>

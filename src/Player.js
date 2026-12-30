@@ -96,20 +96,34 @@ export class Player extends FlxGroup {
     player_control(scf = 5, add = false) {
         this._control_vec.x = 0;
         this._control_vec.y = 0;
+        let hasKeyInput = false;
         if (Util.is_key(Util.MOVE_LEFT)) {
             this._control_vec.x = -1;
+            hasKeyInput = true;
         }
         if (Util.is_key(Util.MOVE_RIGHT)) {
             this._control_vec.x = 1;
+            hasKeyInput = true;
         }
         if (Util.is_key(Util.MOVE_UP)) {
             this._control_vec.y = -1;
+            hasKeyInput = true;
         }
         if (Util.is_key(Util.MOVE_DOWN)) {
             this._control_vec.y = 1;
+            hasKeyInput = true;
         }
-        if (this._control_vec.length !== 0) {
-            this._control_vec.normalize();
+
+        if (Util.TOUCH.joyActive && (Util.TOUCH.moveX !== 0 || Util.TOUCH.moveY !== 0)) {
+            this._control_vec.x += Util.TOUCH.moveX;
+            this._control_vec.y += Util.TOUCH.moveY;
+        }
+
+        const len = this._control_vec.length;
+        if (len !== 0) {
+            if (hasKeyInput || len > 1) {
+                this._control_vec.normalize();
+            }
             this._control_vec.scaleBy(scf);
             if (add) {
                 this._vx += this._control_vec.x;

@@ -31,6 +31,7 @@ export class TopState extends FlxState {
         this._misctext = new FlxGroup();
 
         this._click_to_continue = null;
+        this._hint_controls = null;
         this._zzz = new FlxSprite();
 
         this._state = 0;
@@ -65,8 +66,16 @@ export class TopState extends FlxState {
 
         FlxG.mouse.show(Resource.MOUSE_SWORD);
 
-        this._misctext.add(Util.cons_text(0, 0, "(M)-Mute, (F1)-Fullscreen", 0xFFFFFF, 12));
-        this._click_to_continue = Util.cons_text(Util.WID * 0.4875, 218 - 15, "Click Anywhere to Continue", 0xFFFFFF, 16);
+        this._hint_controls = Util.cons_text(0, 0, "(M)-Mute, (F1)-Fullscreen", 0xFFFFFF, 12);
+        this._hint_controls.visible = !Util.IS_TOUCH;
+        this._misctext.add(this._hint_controls);
+        this._click_to_continue = Util.cons_text(
+            Util.WID * 0.4875,
+            218 - 15,
+            Util.IS_TOUCH ? "Tap Anywhere to Continue" : "Click Anywhere to Continue",
+            0xFFFFFF,
+            16
+        );
         this._misctext.add(this._click_to_continue);
 
         Util.play_bgm(Resource.BGM_MAIN);
@@ -174,6 +183,15 @@ export class TopState extends FlxState {
         }
 
         if (this._state === 0) {
+            if (this._hint_controls) {
+                this._hint_controls.visible = !Util.IS_TOUCH;
+            }
+            if (this._click_to_continue) {
+                const expectedText = Util.IS_TOUCH ? "Tap Anywhere to Continue" : "Click Anywhere to Continue";
+                if (this._click_to_continue.text !== expectedText) {
+                    this._click_to_continue.text = expectedText;
+                }
+            }
             this._bully_left_offsety *= 0.95;
             this._bully_center_offsety *= 0.95;
             this._bully_right_offsety *= 0.95;

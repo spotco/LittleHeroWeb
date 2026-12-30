@@ -64,7 +64,11 @@ export class SwordPlayerProjectile extends BasePlayerProjectile {
         this.angle = this._follow._angle + this._swing_angle;
         this._hitbox.angle = this.angle;
 
-        if (FlxG.mouse.pressed()) {
+        const swordPressed = Util.get_is_sword_pressed();
+        const swordJustPressed = Util.get_is_sword_just_pressed();
+        const bowHolding = Boolean(FlxG.keys.SPACE) || Util.TOUCH.bowDown;
+
+        if (swordPressed) {
             this._mouse_hold_count++;
         } else {
             this._mouse_hold_count = 0;
@@ -76,12 +80,12 @@ export class SwordPlayerProjectile extends BasePlayerProjectile {
 
         if (this._mouse_hold_count > SPIN_TIME && GameStats._energy <= SPIN_COST + SLASH_COST) {
             this._can_spin = false;
-        } else if (!FlxG.mouse.pressed()) {
+        } else if (!swordPressed) {
             this._can_spin = true;
         }
         this._slash_cost_mult = Math.max(1, this._slash_cost_mult * 0.99);
 
-        if (this._mouse_hold_count > SPIN_TIME && GameStats._energy > SLASH_COST && this._can_spin && GameStats._sword_can_spin && !FlxG.keys.SPACE) {
+        if (this._mouse_hold_count > SPIN_TIME && GameStats._energy > SLASH_COST && this._can_spin && GameStats._sword_can_spin && !bowHolding) {
             this._swing_angle -= 18;
             this.alpha = 1;
             GameStats._energy -= SPIN_COST;
@@ -89,7 +93,7 @@ export class SwordPlayerProjectile extends BasePlayerProjectile {
             if (this._mouse_hold_count % 10 === 0) FlxG.play(Resource.SFX_SPIN);
         } else {
             this._sword_invuln = false;
-            if (!this._swinging && FlxG.mouse.justPressed() && !FlxG.keys.SPACE && GameStats._energy > SLASH_COST) {
+            if (!this._swinging && swordJustPressed && !bowHolding && GameStats._energy > SLASH_COST) {
                 GameStats._energy -= SLASH_COST;
                 GameStats._just_used_energy_ct = GameStats._sword_just_used_energy_ct;
 
